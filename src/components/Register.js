@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { TextField, Button, Box, Typography, Link } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import MessageBox from "./Messagebox";
 
 function Register() {
   const [username, setUsername] = useState("");
@@ -8,17 +9,18 @@ function Register() {
   const [phone_number, setPhoneNumber] = useState("");
   const [password, setPassword] = useState("");
   const [confirm_password, setConfirmPassword] = useState("");
+  const [msg, setMsg] = useState({ open: false, text: "", type: "info" });
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
 
     if (password !== confirm_password) {
-        alert("Passwords do not match!");
+        setMsg({ open: true, text: "Passwords do not match!", type: "error" });
         return;
   }
 
-    const response = await fetch("http://127.0.0.1:8000/api/admin/register/", {
+    const response = await fetch("http://192.168.1.10:8000/api/admin/register/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, email,phone_number, password,confirm_password}),
@@ -26,10 +28,10 @@ function Register() {
 
     const data = await response.json();
     if (response.ok) {
-      alert("Registration successful!");
+      setMsg({ open: true, text: "Registration successful!", type: "success" });
       navigate("/login");
     } else {
-      alert("Error: " + JSON.stringify(data));
+      setMsg({ open: true, text: "Error: " + JSON.stringify(data), type: "error" });
     }
   };
 
@@ -86,6 +88,12 @@ function Register() {
           </Link>
         </Typography>
       </Box>
+      <MessageBox
+  open={msg.open}
+  message={msg.text}
+  severity={msg.type}
+  onClose={() => setMsg({ ...msg, open: false })}
+/>
     </Box>
   );
 }
